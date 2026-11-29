@@ -1,0 +1,23 @@
+# Środowisko wirtualne
+.venv/
+venv/
+env/
+
+# Pliki tymczasowe i cache Pythona
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.pytest_cache/
+
+# Środowiska IDE (VS Code, PyCharm)
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Pliki systemowe (Windows / macOS / Linux)
+.DS_Store
+Thumbs.db
+desktop.ini
