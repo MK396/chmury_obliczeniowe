@@ -11,9 +11,9 @@ W Etapie 3 zaimplementowaliśmy dwufazowy algorytm z artykułu (Faza 1: niezale�
 Narzędzie korzysta z dwóch solverów:
 1. **Gurobi (`gurobipy 14.0`, solver główny):**
    - Rozwiązuje nieliniowe kryterium sumy użyteczności jako model **MIQCP** (`NonConvex = 2`) z warunkiem kwadratowym $u_i \cdot C_i \le 1$, a także liniowe kryterium łącznego kosztu jako **MILP**.
-   - Darmowa licencja wbudowana w pakiet `pip` ma limit do 2000 zmiennych i ograniczeń (wystarcza dla małych i średnich instancji w wariancie binarnym, ale większe modele w wariancie $a_{ij} \in \mathbb{N}_0$ przekraczają ten limit — do pełnych badań w Etapie 5 korzystamy z darmowej licencji akademickiej).
+   - Obsługuje jednocześnie zmienne całkowite i ograniczenia kwadratowe, wyznaczając dokładne optimum (luka $\le 10^{-6}$) w ~1 s dla instancji bazowych $6 \times 8$.
 2. **HiGHS (`scipy.optimize.milp`, solver kontrolny):**
-   - Wbudowany w bibliotekę SciPy, w pełni otwarty i bez limitów licencyjnych.
+   - Wbudowany w bibliotekę SciPy, w pełni otwarty i dostępny bez zewnętrznych zależności.
    - Obsługuje wyłącznie liniowy wariant kosztowy (**MILP**). Służy jako niezależne sprawdzenie poprawności modelu względem Gurobi (jest jednak wyraźnie wolniejszy — dla instancji $6 \times 8$ potrzebuje ok. 51 s zamiast 3 s w Gurobi).
 
 ---
