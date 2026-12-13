@@ -132,10 +132,26 @@ def generate_instance(
     }
 
 
+def compute_bip_ideal_reference(instance: dict) -> dict:
+    """
+    Oblicza idealne czasy T_task i wydatki E_task poszczególnych zadań w BIP
+    (zakładając brak współdzielenia zasobów, N_j = 1) — naturalny punkt odniesienia
+    użytkownika do wyznaczania limitów QoS w Eksperymencie 4.
+    """
+    from algorithms import independent_optimization
+    t_hat, p, k = instance["t_hat"], instance["p"], instance["k"]
+    a_bip = independent_optimization(t_hat, p, k, instance["w_t"], instance["w_e"])
+    return {
+        "a_bip": a_bip,
+        "T_task": np.max(a_bip * t_hat, axis=1),
+        "E_task": np.sum(a_bip * t_hat * p, axis=1),
+    }
+
+
 def apply_qos_limits(instance: dict, ref_eval: dict, alpha_t: float = np.inf, alpha_m: float = np.inf) -> dict:
     """
     Zwraca kopię instancji z nałożonymi limitami QoS jako wielokrotność
-    referencyjnych czasów T_task i wydatków E_task (np. z optimum bez ograniczeń):
+    referencyjnych czasów T_task i wydatków E_task (np. z compute_bip_ideal_reference):
       T_max[i] = alpha_t * ref_eval['T_task'][i]
       M_max[i] = alpha_m * ref_eval['E_task'][i]
     """

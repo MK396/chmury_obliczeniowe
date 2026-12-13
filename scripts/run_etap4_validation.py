@@ -131,6 +131,10 @@ def validate_qos_edge_case():
     M_max = sc["M_max"]
 
     a_init = independent_optimization(sc["t_hat"], sc["p"], sc["k"], sc["w_t"], sc["w_e"], T_max_tight, M_max)
+    res_init = evaluate(a_init, sc["t_hat"], sc["p"], sc["w_t"], sc["w_e"])
+    qos_bip, _, _ = check_qos(res_init, T_max_tight, M_max)
+    print(f"[Etap 3 - BIP]  QoS={qos_bip} | T_task={np.round(res_init['T_task'], 2)} vs T_max={T_max_tight}")
+
     a_nash, _ = evol_optimize(a_init, sc["t_hat"], sc["p"], sc["w_t"], sc["w_e"])
     res_nash = evaluate(a_nash, sc["t_hat"], sc["p"], sc["w_t"], sc["w_e"])
     qos_nash, t_ok, m_ok = check_qos(res_nash, T_max_tight, M_max)
@@ -140,11 +144,17 @@ def validate_qos_edge_case():
         sc["t_hat"], sc["p"], sc["k"], sc["w_t"], sc["w_e"], T_max_tight, M_max,
         objective="utility", allow_multiple_per_resource=False, solver="gurobi"
     )
-    if opt_u["a"] is not None:
-        print(f"[Etap 4 - Gurobi] ZNALEZIONO ROZWIĄZANIE DOPUSZCZALNE! status={opt_u['status']} | "
-              f"sum(u)={opt_u['objective_value']:.6f} | T_task={np.round(opt_u['eval']['T_task'], 2)} <= {T_max_tight}")
-    else:
-        print(f"[Etap 4 - Gurobi] Brak rozwiązania dopuszczalnego (status={opt_u['status']})")
+    bf_u, _, _, _ = brute_force_verify_binary(sc["t_hat"], sc["p"], sc["k"], sc["w_t"], sc["w_e"], T_max_tight, M_max)
+    assert (opt_u["a"] is None) == (not np.isfinite(bf_u)), "Niezgodność z pełnym przeglądem dla przypadku QoS!"
+    print(f"[Gurobi a_ij in {{0,1}}] Brak rozwiązania dopuszczalnego (status={opt_u['status']}, potwierdzone pełnym przeglądem)")
+
+    opt_u_n0 = solve_global_optimum(
+        sc["t_hat"], sc["p"], sc["k"], sc["w_t"], sc["w_e"], T_max_tight, M_max,
+        objective="utility", allow_multiple_per_resource=True, solver="gurobi"
+    )
+    if opt_u_n0["a"] is not None:
+        print(f"[Gurobi a_ij in N_0]   ZNALEZIONO ROZWIĄZANIE! status={opt_u_n0['status']} | "
+              f"sum(u)={opt_u_n0['objective_value']:.6f} | T_task={np.round(opt_u_n0['eval']['T_task'], 2)} <= {T_max_tight}")
 
 
 if __name__ == "__main__":
